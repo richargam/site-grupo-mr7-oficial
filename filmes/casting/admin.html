@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060309">
+<meta name="robots" content="noindex,nofollow">
+<title>Direção de elenco | MR7 Casting 7</title>
+<link rel="icon" type="image/png" href="/assets/logo-mr7-oficial.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@400;600;700&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/casting.css">
+</head>
+<body>
+<header class="c-top">
+  <a class="marca" href="/filmes/casting/"><img src="/assets/logo-mr7-oficial.png" alt="MR7 Agência Digital"><span>CASTING 7 · DIREÇÃO</span></a>
+  <nav aria-label="Conta"><span class="pequeno muted" id="quem"></span><button class="btn-texto" type="button" id="btn-sair">Sair</button></nav>
+</header>
+<main class="c-wrap">
+  <div class="ficha-topo"><div><p class="eyebrow">Casting Control 7</p><h1>Banco de elenco</h1></div>
+    <button class="btn btn-linha" type="button" id="btn-csv" hidden>Exportar lista (CSV)</button></div>
+  <div id="msg" class="aviso" role="status" aria-live="polite" hidden></div>
+  <div id="painel" hidden>
+    <div class="kpis">
+      <div class="card"><small>Cadastros</small><strong id="k-total">0</strong></div>
+      <div class="card"><small>Fichas enviadas</small><strong id="k-env">0</strong></div>
+      <div class="card"><small>Em rascunho</small><strong id="k-rasc">0</strong></div>
+      <div class="card"><small>Com DRT declarado</small><strong id="k-drt">0</strong></div>
+    </div>
+    <div class="filtros">
+      <div class="campo busca"><label for="fx-busca">Buscar</label><input id="fx-busca" type="text" placeholder="Nome, código, cidade, habilidade…"></div>
+      <div class="campo"><label for="fx-funcao">Função</label><select id="fx-funcao"><option value="">Todas</option><option value="ator">Ator</option><option value="atriz">Atriz</option><option value="figurante">Figuração</option><option value="dublagem">Dublagem / voz</option><option value="apresentacao">Apresentação</option><option value="danca">Dança</option><option value="canto">Canto</option><option value="modelo">Modelo</option><option value="outra">Outra</option></select></div>
+      <div class="campo"><label for="fx-status">Status</label><select id="fx-status"><option value="">Todos</option><option value="enviado">Enviada</option><option value="rascunho">Rascunho</option><option value="em_analise">Em análise</option><option value="pre_selecionado">Pré-selecionado</option><option value="reserva">Reserva</option><option value="nao_selecionado">Não selecionado</option><option value="aprovado">Aprovado</option></select></div>
+      <div class="campo"><label for="fx-drt">DRT</label><select id="fx-drt"><option value="">Todos</option><option value="possui">Tem DRT</option><option value="em_andamento">Em andamento</option><option value="nao_possui">Não tem</option><option value="nao_se_aplica">Não sabe / n.a.</option></select></div>
+      <p class="pequeno muted" id="contagem" style="margin:0 0 14px"></p>
+    </div>
+    <div class="galeria" id="galeria"></div>
+  </div>
+</main>
+<dialog id="detalhe" aria-labelledby="d-nome"><div class="det" id="det"></div></dialog>
+<script type="module" src="/js/casting-admin.js"></script>
+</body>
+</html>

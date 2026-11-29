@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060309">
+<meta name="robots" content="noindex">
+<title>Minha ficha de elenco | MR7 Casting 7</title>
+<link rel="icon" type="image/png" href="/assets/logo-mr7-oficial.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@400;600;700&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/casting.css">
+</head>
+<body>
+<header class="c-top">
+  <a class="marca" href="/filmes/casting/"><img src="/assets/logo-mr7-oficial.png" alt="MR7 Agência Digital"><span>MR7 FILMES · CASTING 7</span></a>
+  <nav aria-label="Conta"><span class="pequeno muted" id="quem"></span><button class="btn-texto" type="button" id="btn-sair">Sair</button></nav>
+</header>
+
+<main class="c-wrap estreito">
+  <div class="ficha-topo">
+    <div>
+      <p class="eyebrow">Ficha de elenco · Cinema</p>
+      <h1>Minha ficha</h1>
+      <p class="idtalento" id="codigo" aria-live="polite">Carregando…</p>
+    </div>
+    <span class="selo azul" id="selo-status">Rascunho</span>
+  </div>
+
+  <div class="progresso" aria-label="Preenchimento da ficha">
+    <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barra"><i></i></div>
+    <p><span id="prog-txt">0% preenchido</span><span id="prog-falta"></span></p>
+  </div>
+
+  <div id="msg" class="aviso" role="status" aria-live="polite" hidden></div>
+
+  <form id="ficha" novalidate hidden>
+    <section class="secao" aria-labelledby="s1">
+      <h2 id="s1"><b>1</b> Quem é você</h2>
+      <p class="muted">Seus dados ficam privados. Só a direção de elenco da MR7 vê.</p>
+      <div class="campo"><label for="nome_completo">Nome completo <span class="req">*</span></label><input id="nome_completo" name="nome_completo" type="text" autocomplete="name" maxlength="200"></div>
+      <div class="linha2">
+        <div class="campo"><label for="nome_artistico">Nome artístico</label><input id="nome_artistico" name="nome_artistico" type="text" maxlength="200"></div>
+        <div class="campo"><label for="data_nascimento">Data de nascimento <span class="req">*</span></label><input id="data_nascimento" name="data_nascimento" type="date" autocomplete="bday"></div>
+      </div>
+      <div class="linha2">
+        <div class="campo"><label for="whatsapp">WhatsApp <span class="req">*</span></label><input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="(21) 99999-9999"></div>
+        <div class="campo"><label for="email">E-mail</label><input id="email" type="email" readonly></div>
+      </div>
+      <div class="linha3">
+        <div class="campo"><label for="estado">Estado <span class="req">*</span></label><select id="estado" name="estado"></select></div>
+        <div class="campo"><label for="cidade">Cidade <span class="req">*</span></label><input id="cidade" name="cidade" type="text" autocomplete="address-level2" maxlength="120"></div>
+        <div class="campo"><label for="bairro">Bairro</label><input id="bairro" name="bairro" type="text" maxlength="120"></div>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="s2">
+      <h2 id="s2"><b>2</b> Seu perfil artístico</h2>
+      <p class="muted">Marque tudo o que você faz. Não tem experiência? Tudo bem: iniciantes também podem se cadastrar.</p>
+      <fieldset class="grupo"><legend>Como você quer participar? <span class="req">*</span></legend>
+        <div class="opcoes" data-lista="funcoes">
+          <label><input type="checkbox" value="ator">Ator</label><label><input type="checkbox" value="atriz">Atriz</label>
+          <label><input type="checkbox" value="figurante">Figuração</label><label><input type="checkbox" value="dublagem">Dublagem / voz</label>
+          <label><input type="checkbox" value="apresentacao">Apresentação</label><label><input type="checkbox" value="danca">Dança</label>
+          <label><input type="checkbox" value="canto">Canto</label><label><input type="checkbox" value="modelo">Modelo</label>
+          <label><input type="checkbox" value="outra">Outra</label>
+        </div>
+      </fieldset>
+      <div class="campo" id="campo-outra" hidden><label for="funcao_outra">Qual outra função?</label><input id="funcao_outra" name="funcao_outra" type="text" maxlength="120"></div>
+      <div class="campo"><label for="nivel_experiencia">Sua experiência</label>
+        <select id="nivel_experiencia" name="nivel_experiencia"><option value="">Escolha</option><option value="iniciante">Iniciante, nunca atuei</option><option value="alguma">Já fiz alguns trabalhos</option><option value="profissional">Atuo profissionalmente</option></select></div>
+      <div class="linha3">
+        <div class="campo"><label for="idade_tela_min">Idade que interpreta: de</label><input id="idade_tela_min" name="idade_tela_min" type="number" min="0" max="110" inputmode="numeric"></div>
+        <div class="campo"><label for="idade_tela_max">até</label><input id="idade_tela_max" name="idade_tela_max" type="number" min="0" max="110" inputmode="numeric"></div>
+        <div class="campo"><label for="altura_cm">Altura (cm)</label><input id="altura_cm" name="altura_cm" type="number" min="50" max="250" inputmode="numeric" placeholder="170"></div>
+      </div>
+      <div class="campo"><label for="formacao">Formação artística e cursos</label><span class="dica">Escolas, oficinas, cursos de teatro, interpretação, dança…</span><textarea id="formacao" name="formacao" maxlength="4000"></textarea></div>
+      <div class="campo"><label for="trabalhos">Trabalhos que já fez</label><span class="dica">Filmes, séries, peças, comerciais, clipes, personagens. Um por linha.</span><textarea id="trabalhos" name="trabalhos" maxlength="6000"></textarea></div>
+      <fieldset class="grupo"><legend>Habilidades</legend>
+        <div class="opcoes" data-lista="habilidades">
+          <label><input type="checkbox" value="improviso">Improvisação</label><label><input type="checkbox" value="comedia">Comédia</label>
+          <label><input type="checkbox" value="drama">Drama</label><label><input type="checkbox" value="danca">Dança</label>
+          <label><input type="checkbox" value="canto">Canto</label><label><input type="checkbox" value="instrumento">Toca instrumento</label>
+          <label><input type="checkbox" value="artes_marciais">Artes marciais / luta cênica</label><label><input type="checkbox" value="esportes">Esportes</label>
+          <label><input type="checkbox" value="dirige_carro">Dirige carro</label><label><input type="checkbox" value="dirige_moto">Pilota moto</label>
+          <label><input type="checkbox" value="memorizacao">Boa memorização de texto</label><label><input type="checkbox" value="camera">Experiência diante das câmeras</label>
+        </div>
+      </fieldset>
+      <div class="linha2">
+        <div class="campo"><label for="idiomas">Idiomas</label><input id="idiomas" name="idiomas" type="text" maxlength="300" placeholder="Ex.: inglês intermediário"></div>
+        <div class="campo"><label for="sotaques">Sotaques que consegue fazer</label><input id="sotaques" name="sotaques" type="text" maxlength="300" placeholder="Ex.: nordestino, paulista"></div>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="s3">
+      <h2 id="s3"><b>3</b> Registro profissional (DRT)</h2>
+      <p class="muted">Não ter DRT não tira você da seleção. A direção confere caso a caso.</p>
+      <fieldset class="grupo"><legend>Você tem DRT? <span class="req">*</span></legend>
+        <div class="opcoes" data-radio="drt_status">
+          <label><input type="radio" name="drt_status" value="possui">Tenho</label><label><input type="radio" name="drt_status" value="em_andamento">Em andamento</label>
+          <label><input type="radio" name="drt_status" value="nao_possui">Não tenho</label><label><input type="radio" name="drt_status" value="nao_se_aplica">Não sei / não se aplica</label>
+        </div>
+      </fieldset>
+      <div class="linha2" id="campos-drt" hidden>
+        <div class="campo"><label for="drt_numero">Número do DRT</label><input id="drt_numero" name="drt_numero" type="text" maxlength="40"></div>
+        <div class="campo"><label for="drt_uf">Estado de emissão</label><select id="drt_uf" name="drt_uf"></select></div>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="s4">
+      <h2 id="s4"><b>4</b> Disponibilidade</h2>
+      <fieldset class="grupo"><legend>Quando você pode gravar?</legend>
+        <div class="opcoes" data-lista="disponibilidade">
+          <label><input type="checkbox" value="semana">Dias de semana</label><label><input type="checkbox" value="fim_de_semana">Fins de semana</label>
+          <label><input type="checkbox" value="noite">À noite</label><label><input type="checkbox" value="viagens">Pode viajar</label>
+        </div>
+      </fieldset>
+      <div class="campo"><label for="disponibilidade_obs">Observações</label><textarea id="disponibilidade_obs" name="disponibilidade_obs" maxlength="2000" style="min-height:80px"></textarea></div>
+    </section>
+
+    <section class="secao" aria-labelledby="s5">
+      <h2 id="s5"><b>5</b> Fotos e redes</h2>
+      <p class="muted">Duas fotos recentes, de preferência com luz natural e sem filtro. JPG, PNG ou WEBP. As fotos não são publicadas.</p>
+      <div class="fotos">
+        <div class="foto"><b>Rosto <span class="req">*</span></b><div class="quadro" id="q-rosto">Sem foto</div>
+          <label class="btn btn-linha" for="f-rosto" style="width:100%">Escolher foto</label><input id="f-rosto" type="file" accept="image/jpeg,image/png,image/webp,image/*" data-tipo="rosto"></div>
+        <div class="foto"><b>Corpo inteiro <span class="req">*</span></b><div class="quadro" id="q-corpo">Sem foto</div>
+          <label class="btn btn-linha" for="f-corpo" style="width:100%">Escolher foto</label><input id="f-corpo" type="file" accept="image/jpeg,image/png,image/webp,image/*" data-tipo="corpo"></div>
+      </div>
+      <div class="linha2" style="margin-top:18px">
+        <div class="campo"><label for="instagram">Instagram</label><input id="instagram" name="instagram" type="text" maxlength="300" placeholder="@seuperfil"></div>
+        <div class="campo"><label for="tiktok">TikTok</label><input id="tiktok" name="tiktok" type="text" maxlength="300" placeholder="@seuperfil"></div>
+      </div>
+      <div class="linha2">
+        <div class="campo"><label for="youtube">YouTube</label><input id="youtube" name="youtube" type="text" maxlength="300"></div>
+        <div class="campo"><label for="link_video">Link de vídeo de apresentação</label><input id="link_video" name="link_video" type="url" maxlength="500" placeholder="YouTube, Drive, Vimeo…"></div>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="s6" id="secao-menor" hidden>
+      <h2 id="s6"><b>6</b> Responsável legal</h2>
+      <p class="muted">Como você tem menos de 18 anos, precisamos dos dados e da autorização do seu responsável. Todo contato será feito com ele.</p>
+      <div class="linha2">
+        <div class="campo"><label for="resp_nome">Nome do responsável <span class="req">*</span></label><input id="resp_nome" name="resp_nome" type="text" maxlength="200"></div>
+        <div class="campo"><label for="resp_parentesco">Parentesco <span class="req">*</span></label><input id="resp_parentesco" name="resp_parentesco" type="text" maxlength="60" placeholder="Mãe, pai, tutor…"></div>
+      </div>
+      <div class="linha2">
+        <div class="campo"><label for="resp_whatsapp">WhatsApp do responsável <span class="req">*</span></label><input id="resp_whatsapp" name="resp_whatsapp" type="tel" maxlength="40"></div>
+        <div class="campo"><label for="resp_email">E-mail do responsável</label><input id="resp_email" name="resp_email" type="email" maxlength="200"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="resp_autoriza"><span>Sou o responsável legal e autorizo esta inscrição e o uso das fotos e informações apenas para a seleção de elenco da MR7 Filmes.</span></label>
+    </section>
+
+    <section class="secao" aria-labelledby="s7">
+      <h2 id="s7"><b>✓</b> Autorizações</h2>
+      <label class="check"><input type="checkbox" id="aceite_termos"><span>Li e aceito os <a href="/termos-de-uso.html" target="_blank" rel="noopener">termos de uso</a> e a <a href="/politica-de-privacidade.html" target="_blank" rel="noopener">política de privacidade</a>. <span class="req">*</span></span></label>
+      <label class="check"><input type="checkbox" id="aceite_imagem"><span>Autorizo a MR7 Filmes a usar minhas fotos e informações <b>somente para a seleção de elenco</b>. Elas não serão publicadas, e posso pedir a exclusão do cadastro quando quiser. <span class="req">*</span></span></label>
+      <label class="check"><input type="checkbox" id="aceite_comunicacoes"><span>Quero receber avisos de novas seleções da MR7 Filmes por e-mail e WhatsApp.</span></label>
+      <p class="pequeno muted">O cadastro é gratuito e não garante contratação. Para corrigir ou excluir seus dados, escreva para contato@grupomr7.com.br.</p>
+    </section>
+
+    <div class="acoes-ficha">
+      <span class="estado-envio" id="estado-salvo"></span>
+      <button class="btn btn-linha" type="button" id="btn-salvar">Salvar rascunho</button>
+      <button class="btn btn-cine" type="submit" id="btn-enviar">Enviar ficha</button>
+    </div>
+  </form>
+</main>
+<script type="module" src="/js/casting-ficha.js"></script>
+</body>
+</html>

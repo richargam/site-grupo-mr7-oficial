@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060309">
+<meta name="robots" content="noindex">
+<title>Entrar ou criar conta | MR7 Casting 7</title>
+<link rel="icon" type="image/png" href="/assets/logo-mr7-oficial.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/casting.css">
+</head>
+<body>
+<header class="c-top">
+  <a class="marca" href="/filmes/casting/"><img src="/assets/logo-mr7-oficial.png" alt="MR7 Agência Digital"><span>MR7 FILMES · CASTING 7</span></a>
+  <nav aria-label="Casting"><a href="/filmes/casting/">Casting 7</a></nav>
+</header>
+
+<main>
+  <section class="painel" aria-labelledby="titulo">
+    <p class="eyebrow">Casting 7</p>
+    <h1 id="titulo">Sua conta de talento</h1>
+    <p class="muted pequeno">Gratuito. Não precisa de conta Google.</p>
+
+    <div class="abas" role="tablist" aria-label="Entrar ou criar conta" id="abas">
+      <button type="button" role="tab" id="aba-entrar" aria-controls="f-entrar" aria-selected="true">Entrar</button>
+      <button type="button" role="tab" id="aba-cadastro" aria-controls="f-cadastro" aria-selected="false">Criar conta</button>
+    </div>
+
+    <div id="msg" class="aviso" role="status" aria-live="polite" hidden></div>
+
+    <div id="logado" hidden>
+      <p>Você está conectado como <b id="logado-email"></b>.</p>
+      <div class="btns"><a class="btn btn-cine" href="/filmes/casting/ficha.html">Ir para minha ficha</a><button class="btn btn-linha" type="button" id="btn-sair">Sair</button></div>
+    </div>
+
+    <form id="f-entrar" role="tabpanel" aria-labelledby="aba-entrar" novalidate>
+      <div class="campo"><label for="e-email">E-mail</label><input id="e-email" type="email" autocomplete="email" required></div>
+      <div class="campo"><label for="e-senha">Senha</label><input id="e-senha" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-cine" type="submit" style="width:100%">Entrar</button>
+      <p class="pequeno" style="text-align:center;margin:14px 0 0"><button type="button" class="btn-texto" data-modo="esqueci">Esqueci a senha</button></p>
+      <p class="pequeno" style="text-align:center;margin:8px 0 0" id="reenviar-entrar" hidden><button type="button" class="btn-texto" id="btn-reenviar-entrar">Reenviar o e-mail de confirmação</button></p>
+    </form>
+
+    <form id="f-cadastro" role="tabpanel" aria-labelledby="aba-cadastro" novalidate hidden>
+      <div class="campo"><label for="c-nome">Nome completo <span class="req">*</span></label><input id="c-nome" type="text" autocomplete="name" maxlength="200" required></div>
+      <div class="campo"><label for="c-email">E-mail <span class="req">*</span></label><input id="c-email" type="email" autocomplete="email" required>
+        <span class="dica">É para esse e-mail que vai o link de confirmação.</span></div>
+      <div class="linha2">
+        <div class="campo"><label for="c-senha">Senha <span class="req">*</span></label><input id="c-senha" type="password" autocomplete="new-password" minlength="8" required></div>
+        <div class="campo"><label for="c-senha2">Repita a senha <span class="req">*</span></label><input id="c-senha2" type="password" autocomplete="new-password" minlength="8" required></div>
+      </div>
+      <p class="dica pequeno muted" style="margin-top:-6px">Mínimo de 8 caracteres, com letras e números.</p>
+      <button class="btn btn-cine" type="submit" style="width:100%">Criar minha conta</button>
+    </form>
+
+    <div id="enviado" hidden>
+      <p>Enviamos um link de confirmação para <b id="enviado-email"></b>.</p>
+      <p class="muted pequeno">Abra seu e-mail e toque no link. Não chegou em 2 minutos? Veja a caixa de spam ou promoções.</p>
+      <div class="btns"><button class="btn btn-linha" type="button" id="btn-reenviar">Reenviar e-mail</button><button class="btn-texto" type="button" data-modo="entrar">Voltar para entrar</button></div>
+    </div>
+
+    <form id="f-esqueci" novalidate hidden>
+      <p class="muted pequeno">Digite seu e-mail. Enviaremos um link para você criar uma nova senha.</p>
+      <div class="campo"><label for="r-email">E-mail</label><input id="r-email" type="email" autocomplete="email" required></div>
+      <button class="btn btn-cine" type="submit" style="width:100%">Enviar link</button>
+      <p class="pequeno" style="text-align:center;margin:14px 0 0"><button type="button" class="btn-texto" data-modo="entrar">Voltar para entrar</button></p>
+    </form>
+
+    <form id="f-nova" novalidate hidden>
+      <p class="muted pequeno">Crie sua nova senha.</p>
+      <div class="campo"><label for="n-senha">Nova senha</label><input id="n-senha" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="campo"><label for="n-senha2">Repita a nova senha</label><input id="n-senha2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button class="btn btn-cine" type="submit" style="width:100%">Salvar nova senha</button>
+    </form>
+  </section>
+</main>
+<script type="module" src="/js/casting-conta.js"></script>
+</body>
+</html>
