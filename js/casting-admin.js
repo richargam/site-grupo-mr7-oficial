@@ -64,7 +64,8 @@ function desenhar() {
         el('small', { textContent: [idade(t.data_nascimento) !== '' ? idade(t.data_nascimento) + ' anos' : '', t.cidade].filter(Boolean).join(' · ') }),
         el('small', { textContent: rot('funcoes', t.funcoes) }),
         el('small', { textContent: rot('temporadas', t.temporadas) }),
-        el('span', { className: 'status ' + t.status, textContent: ROT.status[t.status] || t.status })));
+        el('span', { className: 'status ' + t.status, textContent: ROT.status[t.status] || t.status }),
+        t.na_vitrine ? el('span', { className: 'status aprovado', textContent: 'Na vitrine', style: 'margin-left:6px' }) : null));
     b.addEventListener('click', () => abrir(t.id));
     return b;
   }));
@@ -100,6 +101,24 @@ function abrir(id) {
     if (error) { sel.value = t.status; return alertaDet(traduzErro(error)); }
     Object.assign(t, data); kpis(); desenhar(); alertaDet('Status atualizado.', 'ok');
   });
+  // vitrine: só com a autorização do talento; a direção publica ou tira
+  const vit = el('div', { className: 'check', style: 'cursor:default;align-items:center;flex-wrap:wrap' });
+  const desenharVitrine = () => {
+    if (!t.perfil_publico) { vit.replaceChildren(el('span', { textContent: 'Vitrine: o talento ainda não autorizou o perfil público (ele marca isso na ficha).' })); return; }
+    const cx = el('input', { type: 'checkbox', id: 'd-vitrine', checked: t.na_vitrine });
+    const lnk = el('a', { href: '/filmes/casting/artista.html?c=' + encodeURIComponent(t.codigo), target: '_blank', rel: 'noopener', textContent: 'Abrir perfil público' });
+    cx.addEventListener('change', async () => {
+      cx.disabled = true;
+      const { data, error } = await sb.from('talentos').update({ na_vitrine: cx.checked }).eq('id', t.id).select().single();
+      cx.disabled = false;
+      if (error) { cx.checked = t.na_vitrine; return alertaDet(traduzErro(error)); }
+      Object.assign(t, data); desenhar(); desenharVitrine();
+      alertaDet(t.na_vitrine ? 'Publicado na vitrine.' : 'Retirado da vitrine.', 'ok');
+    });
+    vit.replaceChildren(cx, el('label', { htmlFor: 'd-vitrine', textContent: 'Mostrar na vitrine pública', style: 'cursor:pointer' }), t.na_vitrine ? lnk : null);
+    if (t.status === 'rascunho') vit.append(el('small', { className: 'muted', textContent: ' (só aparece depois que a ficha for enviada)' }));
+  };
+  desenharVitrine();
   const fotosDiv = el('div', { className: 'det-fotos' },
     ...[['foto_rosto', 'Rosto'], ['foto_corpo', 'Corpo inteiro']].map(([c, alt]) => {
       const u = fotos.get(t[c]);
@@ -111,14 +130,14 @@ function abrir(id) {
     ['Nome completo', t.nome_completo], ['Nome artístico', t.nome_artistico],
     ['Idade', idade(t.data_nascimento) !== '' ? `${idade(t.data_nascimento)} anos (${new Date(t.data_nascimento + 'T12:00:00').toLocaleDateString('pt-BR')})` : ''],
     ['WhatsApp', t.whatsapp], ['E-mail', t.email], ['Local', [t.bairro, t.cidade, t.estado].filter(Boolean).join(', ')],
-    ['Funções', rot('funcoes', t.funcoes) + (t.funcao_outra ? ` (${t.funcao_outra})` : '')], ['Experiência', ROT.nivel[t.nivel_experiencia] || ''],
+    ['Apresentação', t.bio], ['Funções', rot('funcoes', t.funcoes) + (t.funcao_outra ? ` (${t.funcao_outra})` : '')], ['Experiência', ROT.nivel[t.nivel_experiencia] || ''],
     ['Tempo de atuação', ROT.tempo[t.tempo_atuacao] || ''], ['Formação', t.formacao], ['Trabalhos', t.trabalhos],
     ['Habilidades', rot('habilidades', t.habilidades)], ['Idiomas', t.idiomas], ['Sotaques', t.sotaques],
     ['DRT (declarado)', [ROT.drt[t.drt_status], t.drt_numero, t.drt_uf].filter(Boolean).join(' · ')],
     ['Disponibilidade', rot('disponibilidade', t.disponibilidade)], ['Obs. disponibilidade', t.disponibilidade_obs],
     ['Instagram', t.instagram], ['TikTok', t.tiktok], ['YouTube', linhaLink(t.youtube)], ['Vídeo', linhaLink(t.link_video)],
     ['Responsável', t.resp_nome ? `${t.resp_nome} (${t.resp_parentesco || ''}) · ${t.resp_whatsapp || ''} ${t.resp_email || ''} · autorizou: ${t.resp_autoriza ? 'sim' : 'não'}` : ''],
-    ['Autorizações', `Termos: ${t.aceite_termos ? 'sim' : 'não'} · Fotos p/ seleção: ${t.aceite_imagem ? 'sim' : 'não'} · Avisos: ${t.aceite_comunicacoes ? 'sim' : 'não'}`],
+    ['Autorizações', `Termos: ${t.aceite_termos ? 'sim' : 'não'} · Fotos p/ seleção: ${t.aceite_imagem ? 'sim' : 'não'} · Perfil público: ${t.perfil_publico ? 'sim' : 'não'} · Avisos: ${t.aceite_comunicacoes ? 'sim' : 'não'}`],
     ['Cadastro', new Date(t.criado_em).toLocaleString('pt-BR')], ['Enviada em', t.enviado_em ? new Date(t.enviado_em).toLocaleString('pt-BR') : 'não enviada'],
   ];
   const dl = el('dl');
@@ -127,7 +146,7 @@ function abrir(id) {
     el('div', { className: 'det-topo' }, el('div', {}, el('p', { className: 'idtalento', textContent: t.codigo }), el('h2', { id: 'd-nome', textContent: t.nome_artistico || t.nome_completo || '(sem nome)' })), fechar),
     el('div', { id: 'd-msg', className: 'aviso', hidden: true }),
     el('div', { className: 'campo', style: 'max-width:280px' }, el('label', { htmlFor: 'd-status', textContent: 'Status' }), sel),
-    fotosDiv, dl);
+    vit, fotosDiv, dl);
   $('#detalhe').showModal();
 }
 function alertaDet(t, tipo = 'erro') { mostrar($('#d-msg'), t, tipo); }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060309">
+<title>Vitrine de talentos | Casting 7 · MR7 Filmes</title>
+<meta name="description" content="Atores, atrizes, figurantes, diretores e equipe técnica do banco de talentos da MR7 Filmes. Escolha e fale com a gente para contratar.">
+<meta property="og:title" content="Vitrine de talentos | Casting 7 · MR7 Filmes">
+<meta property="og:description" content="Atores, atrizes, figurantes, diretores e equipe técnica do banco de talentos da MR7 Filmes.">
+<meta property="og:image" content="https://grupomr7.com.br/assets/casting/logo-mr7-filmes-cena.webp">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="/assets/logo-mr7-oficial.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@400;600;700&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/casting.css">
+</head>
+<body data-pagina="vitrine">
+<header class="c-top">
+  <a class="marca" href="/filmes/casting/"><img src="/assets/casting/logo-mr7-filmes.webp" alt="MR7 Filmes" width="640" height="268"><span>CASTING 7</span></a>
+  <nav aria-label="Casting"><a href="/filmes/casting/vitrine.html" aria-current="page">Vitrine</a><a href="/filmes/casting/conta.html?modo=cadastro">Cadastre-se</a></nav>
+</header>
+
+<main class="c-wrap">
+  <section class="v-topo">
+    <p class="eyebrow">MR7 Filmes · Vitrine de talentos</p>
+    <h1>Talentos para a sua <span class="grad">próxima produção.</span></h1>
+    <p class="lead">Elenco, figuração, direção e equipe técnica do banco da MR7 Filmes. Abra o perfil, compartilhe com a sua equipe e fale com a gente para contratar.</p>
+  </section>
+
+  <div class="filtros v-filtros">
+    <div class="campo busca"><label for="v-busca">Buscar</label><input id="v-busca" type="text" placeholder="Nome, cidade, habilidade, idioma…"></div>
+    <div class="campo"><label for="v-area">Área</label><select id="v-area"><option value="">Todas</option><option value="elenco">Elenco</option><option value="equipe">Direção e equipe técnica</option></select></div>
+    <div class="campo"><label for="v-funcao">Função</label><select id="v-funcao"><option value="">Todas</option></select></div>
+    <div class="campo"><label for="v-uf">Estado</label><select id="v-uf"><option value="">Todos</option></select></div>
+  </div>
+  <p class="pequeno muted" id="v-contagem" style="margin:0 0 14px" aria-live="polite"></p>
+  <div class="galeria vitrine" id="v-grade"></div>
+  <div class="card" id="v-vazio" hidden style="text-align:center;padding:40px 22px">
+    <p id="v-vazio-txt" style="margin:0 0 18px;color:var(--fg2)">A vitrine está sendo montada. Os primeiros talentos aparecem aqui em breve.</p>
+    <a class="btn btn-linha" href="/filmes/casting/conta.html?modo=cadastro">Sou talento: quero me cadastrar</a>
+  </div>
+
+  <section class="cta-produtora">
+    <div>
+      <p class="eyebrow">Produtoras, agências e diretores de elenco</p>
+      <h2>Precisa de um perfil específico?</h2>
+      <p class="muted">Diga o que a sua produção precisa e a MR7 monta uma seleção sob medida com os talentos do banco.</p>
+    </div>
+    <a class="btn btn-cine" id="lnk-produtora" href="#" target="_blank" rel="noopener">Falar com a MR7</a>
+  </section>
+</main>
+
+<footer class="c-wrap c-rodape">
+  <span>MR7 Agência Digital · MR7 Filmes</span>
+  <span><a href="/termos-de-uso.html">Termos de uso</a> · <a href="/politica-de-privacidade.html">Privacidade</a></span>
+</footer>
+<script type="module" src="/js/casting-vitrine.js"></script>
+</body>
+</html>

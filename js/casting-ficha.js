@@ -3,12 +3,12 @@ import { sb, configurado, $, $$, mostrar, traduzErro, exigirLogin, sair, avisoSe
 
 const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 const BUCKET = 'talentos-fotos';
-const TEXTOS = ['participacao_tipo','tempo_atuacao','nome_completo','nome_artistico','whatsapp','estado','cidade','bairro','funcao_outra','nivel_experiencia','formacao','trabalhos',
+const TEXTOS = ['participacao_tipo','tempo_atuacao','nome_completo','nome_artistico','whatsapp','estado','cidade','bairro','funcao_outra','nivel_experiencia','formacao','trabalhos','bio',
   'idiomas','sotaques','drt_numero','drt_uf','disponibilidade_obs','instagram','tiktok','youtube','link_video',
   'resp_nome','resp_parentesco','resp_whatsapp','resp_email'];
 const NUMEROS = [];
 const LISTAS = ['temporadas','funcoes','habilidades','disponibilidade'];
-const MARCAS = ['aceite_termos','aceite_imagem','aceite_uso_imagem','aceite_comunicacoes','resp_autoriza'];
+const MARCAS = ['aceite_termos','aceite_imagem','aceite_uso_imagem','aceite_comunicacoes','resp_autoriza','perfil_publico'];
 const STATUS_TXT = { rascunho: 'Rascunho', enviado: 'Ficha enviada', em_analise: 'Em análise', pre_selecionado: 'Pré-selecionado', reserva: 'Cadastro reserva', nao_selecionado: 'Não selecionado', aprovado: 'Aprovado' };
 
 const msg = $('#msg');
@@ -188,6 +188,8 @@ function telaSucesso(sim, titulo) {
     mostrar(msg, '');
     if (titulo) $('#sucesso-titulo').textContent = titulo;
     $('#sucesso-codigo').textContent = ficha?.codigo ? `Seu código de talento: ${ficha.codigo}` : '';
+    $('#sucesso-perfil').hidden = !(ficha?.na_vitrine && ficha?.perfil_publico);
+    if (ficha?.codigo) $('#lnk-perfil').href = '/filmes/casting/artista.html?c=' + encodeURIComponent(ficha.codigo);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
