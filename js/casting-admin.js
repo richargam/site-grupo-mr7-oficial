@@ -143,6 +143,73 @@ function csv() {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+// ---------- Cadastros do Google Forms (2ª temporada) ----------
+let importados = [];
+const LINK_CASTING = 'https://grupomr7.com.br/filmes/casting/';
+
+function textoWhats(p) {
+  const nome = (p.nome_artistico || p.nome_completo || '').trim().split(/\s+/)[0] || '';
+  return `Olá, ${nome}! Aqui é a MR7 Filmes, da série Conexão RJ.\n\n` +
+    `O cadastro do elenco agora fica no nosso site, e os seus dados da 2ª temporada já estão lá. Leva uns 5 minutos para atualizar:\n\n` +
+    `1. Entre em ${LINK_CASTING}\n` +
+    `2. Use o seu e-mail ${p.email}. Se recebeu nosso e-mail de convite, toque em "Criar minha senha". Se não recebeu, toque em "Entrar" e depois em "Esqueci a senha".\n` +
+    `3. Confira sua ficha, envie duas fotos (rosto e corpo inteiro) e aceite o novo Termo de Uso de Imagem e Voz.\n\n` +
+    `O cadastro é gratuito. Obrigado por fazer parte do Conexão RJ!`;
+}
+function linkWhats(p) {
+  let d = String(p.whatsapp || '').replace(/\D/g, '');
+  if (d.length === 10 || d.length === 11) d = '55' + d;
+  return d.length >= 12 ? `https://wa.me/${d}?text=${encodeURIComponent(textoWhats(p))}` : null;
+}
+
+function desenharImportados() {
+  $('#f-total').textContent = importados.length;
+  $('#f-email').textContent = importados.filter((p) => p.convite_email_em).length;
+  $('#f-wa').textContent = importados.filter((p) => p.convite_whatsapp_em).length;
+  $('#f-ok').textContent = importados.filter((p) => p.vinculado_a).length;
+  const pend = importados.filter((p) => !p.convite_email_em && !p.vinculado_a).length;
+  $('#btn-convites').textContent = pend ? `Enviar convite por e-mail (${pend} pendentes)` : 'Todos já receberam o convite por e-mail';
+  $('#btn-convites').disabled = !pend;
+  const quando = (d) => (d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
+  const cab = el('tr', {}, ...['Pessoa', 'Contato', 'E-mail', 'WhatsApp', 'Situação'].map((t) => el('th', { textContent: t })));
+  const linhas = importados.map((p) => {
+    const wa = linkWhats(p);
+    const botao = wa ? el('a', { className: 'btn btn-linha', href: wa, target: '_blank', rel: 'noopener', textContent: p.convite_whatsapp_em ? 'Mandar de novo' : 'Abrir WhatsApp' }) : el('span', { className: 'muted', textContent: 'sem número válido' });
+    if (wa) botao.addEventListener('click', async () => {
+      const { data } = await sb.from('cadastros_importados').update({ convite_whatsapp_em: new Date().toISOString() }).eq('id', p.id).select().single();
+      if (data) { Object.assign(p, data); desenharImportados(); }
+    });
+    const situacao = p.vinculado_a ? 'Já atualizou' : (p.convite_email_em || p.convite_whatsapp_em ? 'Avisado, aguardando' : 'Ainda não avisado');
+    return el('tr', {},
+      el('td', {}, el('b', { textContent: p.nome_artistico || p.nome_completo || '' }), el('small', { textContent: p.nome_completo || '' })),
+      el('td', {}, el('span', { textContent: p.whatsapp || '—' }), el('small', { textContent: p.email })),
+      el('td', {}, el('span', { textContent: quando(p.convite_email_em) })),
+      el('td', {}, botao, el('small', { textContent: p.convite_whatsapp_em ? 'aberto em ' + quando(p.convite_whatsapp_em) : '' })),
+      el('td', {}, el('span', { className: 'status ' + (p.vinculado_a ? 'aprovado' : 'enviado'), textContent: situacao })));
+  });
+  $('#f-tabela').replaceChildren(el('thead', {}, cab), el('tbody', {}, ...linhas));
+}
+
+async function carregarImportados() {
+  const { data, error } = await sb.from('cadastros_importados').select('*').order('nome_completo');
+  if (error) return mostrar($('#f-msg'), traduzErro(error));
+  importados = data || [];
+  desenharImportados();
+}
+
+async function enviarConvites() {
+  $('#f-conf').hidden = true;
+  const b = $('#btn-convites'); b.disabled = true; b.textContent = 'Enviando…';
+  const { data, error } = await sb.functions.invoke('convidar-forms', { body: {} });
+  if (error) { mostrar($('#f-msg'), 'Não consegui enviar agora. Tente de novo em alguns minutos.'); }
+  else {
+    const lim = (data.resultado || []).some((r) => r.motivo === 'limite_por_hora');
+    const ja = (data.resultado || []).filter((r) => r.motivo === 'ja_tem_conta').length;
+    mostrar($('#f-msg'), `${data.enviados} convite(s) enviado(s).` + (ja ? ` ${ja} pessoa(s) já tinham conta.` : '') + (lim ? ' O limite de e-mails por hora foi atingido: envie o restante mais tarde.' : ''), lim ? 'info' : 'ok');
+  }
+  await carregarImportados();
+}
+
 async function iniciar() {
   if (!configurado) return avisoSemConfig(msg);
   const s = await exigirLogin();
@@ -160,6 +227,10 @@ async function iniciar() {
   $('#btn-csv').hidden = false;
   ['#fx-busca', '#fx-temporada', '#fx-funcao', '#fx-status', '#fx-drt'].forEach((id) => $(id).addEventListener('input', desenhar));
   $('#btn-csv').addEventListener('click', csv);
+  await carregarImportados();
+  $('#btn-convites').addEventListener('click', () => { $('#f-conf').hidden = false; });
+  $('#btn-convites-nao').addEventListener('click', () => { $('#f-conf').hidden = true; });
+  $('#btn-convites-sim').addEventListener('click', enviarConvites);
 }
 
 $('#btn-sair').addEventListener('click', sair);

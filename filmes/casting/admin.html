@@ -36,6 +36,23 @@
       <p class="pequeno muted" id="contagem" style="margin:0 0 14px"></p>
     </div>
     <div class="galeria" id="galeria"></div>
+
+    <section class="secao" style="margin-top:40px" aria-labelledby="t-forms">
+      <h2 id="t-forms">Cadastros do Google Forms · 2ª temporada</h2>
+      <p class="muted">Quem se cadastrou no Forms. Ao criar a conta com o mesmo e-mail, a pessoa encontra a ficha já preenchida e só confere, manda as fotos e aceita o termo novo.</p>
+      <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+        <div class="card"><small>Do Forms</small><strong id="f-total">0</strong></div>
+        <div class="card"><small>Convite por e-mail</small><strong id="f-email">0</strong></div>
+        <div class="card"><small>Aviso no WhatsApp</small><strong id="f-wa">0</strong></div>
+        <div class="card"><small>Já atualizaram</small><strong id="f-ok">0</strong></div>
+      </div>
+      <div id="f-msg" class="aviso" role="status" aria-live="polite" hidden></div>
+      <div class="btns" style="margin-bottom:16px">
+        <button class="btn btn-cine" type="button" id="btn-convites">Enviar convite por e-mail</button>
+        <span class="pequeno muted" id="f-conf" hidden>Confirmar envio? <button class="btn-texto" type="button" id="btn-convites-sim">Sim, enviar agora</button> · <button class="btn-texto" type="button" id="btn-convites-nao">Cancelar</button></span>
+      </div>
+      <div style="overflow-x:auto"><table class="tabela" id="f-tabela"></table></div>
+    </section>
   </div>
 </main>
 <dialog id="detalhe" aria-labelledby="d-nome"><div class="det" id="det"></div></dialog>

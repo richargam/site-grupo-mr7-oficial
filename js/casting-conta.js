@@ -6,7 +6,8 @@ const telas = ['#f-entrar', '#f-cadastro', '#enviado', '#f-esqueci', '#f-nova', 
 const params = new URLSearchParams(location.search);
 const voltar = destinoSeguro(params.get('voltar'));
 let emailPendente = '';
-let emRecuperacao = params.get('modo') === 'nova-senha' || /type=recovery/.test(location.hash);
+let emRecuperacao = params.get('modo') === 'nova-senha' || /type=(recovery|invite)/.test(location.hash);
+const veioDeConvite = /type=invite/.test(location.hash) || params.get('convite') === '1';
 
 // o evento de recuperação pode chegar logo no início
 if (sb) sb.auth.onAuthStateChange((evento) => { if (evento === 'PASSWORD_RECOVERY') { emRecuperacao = true; modo('nova-senha'); } });
@@ -129,7 +130,14 @@ $('#btn-sair').addEventListener('click', async () => { await sb.auth.signOut(); 
   const hash = new URLSearchParams(location.hash.slice(1));
   const erroLink = hash.get('error_description') || params.get('error_description');
   const s = await sessaoAtual();
-  if (emRecuperacao && s) return modo('nova-senha');
+  if (emRecuperacao && s) {
+    modo('nova-senha');
+    if (veioDeConvite) {
+      $('#titulo').textContent = 'Bem-vindo ao Casting 7';
+      mostrar(msg, `Olá! Crie uma senha para a conta ${s.user.email}. Depois você confere a ficha que já preenchemos com o seu cadastro da 2ª temporada.`, 'info');
+    }
+    return;
+  }
   if (s) { $('#logado-email').textContent = s.user.email; modo('logado'); return; }
   const m = params.get('modo');
   modo(['cadastro', 'esqueci'].includes(m) ? m : 'entrar');

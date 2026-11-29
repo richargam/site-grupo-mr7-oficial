@@ -155,6 +155,11 @@ input[readonly]{opacity:.7}
 .status.enviado{background:rgba(31,162,255,.15);color:var(--azul-claro)}
 .status.rascunho{background:rgba(148,128,192,.15);color:var(--muted)}
 .status.pre_selecionado,.status.aprovado{background:rgba(74,222,128,.14);color:var(--ok)}
+.tabela{width:100%;border-collapse:collapse;font-size:14px}
+.tabela th{text-align:left;color:var(--muted);font:700 12px Montserrat;letter-spacing:.06em;text-transform:uppercase;padding:10px 8px;border-bottom:1px solid var(--line)}
+.tabela td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tabela td small{display:block;color:var(--muted)}
+.tabela .btn{min-height:36px;padding:0 14px;font-size:13px}
 dialog{border:1px solid var(--line-strong);border-radius:22px;background:var(--card);color:var(--fg);padding:0;max-width:880px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
 dialog::backdrop{background:rgba(3,1,8,.78);backdrop-filter:blur(4px)}
 .det{padding:26px}

@@ -219,6 +219,15 @@ async function iniciar() {
   preencherUFs();
 
   let { data, error } = await sb.from('talentos').select('*').eq('id', uid).maybeSingle();
+  let veioDoForms = false;
+  if (!error && !data) {
+    // quem já se cadastrou no Google Forms (2ª temporada) recebe a ficha preenchida
+    const r = await sb.rpc('puxar_cadastro_importado');
+    if (!r.error && r.data && r.data !== 'ja_existe') {
+      veioDoForms = true;
+      ({ data, error } = await sb.from('talentos').select('*').eq('id', uid).maybeSingle());
+    }
+  }
   if (!error && !data) ({ data, error } = await sb.from('talentos').insert({ id: uid }).select().single());
   if (error) { $('#codigo').textContent = ''; return mostrar(msg, traduzErro(error)); }
   ficha = { ...data, _nomeConta: s.user.user_metadata?.nome || '' };
@@ -228,6 +237,7 @@ async function iniciar() {
   form.hidden = false;
   atualizarProgresso();
   carregarFoto('rosto'); carregarFoto('corpo');
+  if (veioDoForms) mostrar(msg, 'Encontramos seu cadastro da 2ª temporada e já preenchemos sua ficha. Confira os dados, envie suas duas fotos, aceite o Termo de Uso de Imagem e Voz e toque em "Enviar ficha".', 'info');
 
   form.addEventListener('input', (e) => { sujo = true; e.target.removeAttribute?.('aria-invalid'); atualizarVisiveis(); atualizarProgresso(); });
   form.addEventListener('change', () => { sujo = true; atualizarVisiveis(); atualizarProgresso(); });
