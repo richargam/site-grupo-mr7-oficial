@@ -42,7 +42,11 @@ function atualizarVisiveis() {
   $('#campos-drt').hidden = !(drt === 'possui' || drt === 'em_andamento');
   $('#secao-menor').hidden = !menor();
   $('#req-termo').hidden = !jaParticipou();
+  // Conexão RJ só aparece para quem veio pelos links da série (ou já tem temporada marcada)
+  $('#secao-conexao').hidden = !modoConexao;
+  $('#bloco-termo-imagem').hidden = !(modoConexao || jaParticipou());
 }
+let modoConexao = false;
 
 function lerForm() {
   const v = {};
@@ -71,15 +75,14 @@ function preencherForm(f) {
 // o que falta para enviar
 function pendencias(v) {
   const p = [];
-  if (!v.temporadas.length) p.push(['s0', 'temporada do cadastro']);
+  if (modoConexao && !v.temporadas.length) p.push(['s0', 'temporada do Conexão RJ']);
   if (!v.nome_completo) p.push(['nome_completo', 'nome completo']);
   if (!v.data_nascimento) p.push(['data_nascimento', 'data de nascimento']);
   else { const a = idade(v.data_nascimento); if (a === null || a < 0 || a > 110) p.push(['data_nascimento', 'data de nascimento válida']); }
   if (!v.whatsapp || v.whatsapp.replace(/\D/g, '').length < 10) p.push(['whatsapp', 'WhatsApp com DDD']);
   if (!v.estado) p.push(['estado', 'estado']);
   if (!v.cidade) p.push(['cidade', 'cidade']);
-  if (!v.funcoes.length) p.push(['s2', 'como você quer participar']);
-  if (!v.drt_status) p.push(['s3', 'resposta sobre DRT']);
+  if (!v.funcoes.length) p.push(['s2', 'o que você faz']);
   if (!ficha?.foto_rosto) p.push(['q-rosto', 'foto de rosto']);
   if (!ficha?.foto_corpo) p.push(['q-corpo', 'foto de corpo inteiro']);
   if (menor()) {
@@ -98,7 +101,7 @@ function atualizarProgresso() {
   const v = lerForm();
   const extras = [v.nome_artistico, v.nivel_experiencia, v.formacao, v.trabalhos, v.habilidades.length, v.disponibilidade.length, v.instagram || v.tiktok || v.youtube, v.tempo_atuacao];
   void extras; // campos opcionais não contam: completou o obrigatório, é 100%
-  const obrig = 10 + (menor() ? 4 : 0) + 2 + (jaParticipou() ? 1 : 0);
+  const obrig = 8 + (modoConexao ? 1 : 0) + (menor() ? 4 : 0) + 2 + (jaParticipou() ? 1 : 0);
   const faltam = pendencias(v).length;
   const pct = Math.max(0, Math.min(100, Math.round(((obrig - faltam) / obrig) * 100)));
   $('#barra i').style.width = pct + '%';
@@ -255,9 +258,10 @@ async function iniciar() {
   if (error) { $('#codigo').textContent = ''; return mostrar(msg, traduzErro(error)); }
   ficha = { ...data, _nomeConta: s.user.user_metadata?.nome || '' };
 
-  preencherForm(ficha);
-  // veio por um link de temporada (ex.: /filmes/casting/segunda-temporada): já deixa marcada
+  // veio por um link do Conexão RJ (ex.: /filmes/casting/segunda-temporada): mostra a parte da série
   const tLink = new URLSearchParams(location.search).get('temporada') || localStorage.getItem('casting7-temporada');
+  modoConexao = ['t1', 't2', 't3'].includes(tLink) || (ficha.temporadas || []).length > 0;
+  preencherForm(ficha);
   if (['t1', 't2', 't3'].includes(tLink) && !(ficha.temporadas || []).length) {
     const caixa = document.querySelector(`[data-lista="temporadas"] input[value="${tLink}"]`);
     if (caixa) { caixa.checked = true; sujo = true; atualizarVisiveis(); }

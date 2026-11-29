@@ -6,7 +6,9 @@ const msg = $('#msg');
 const ROT = {
   temporadas: { t1: '1ª temp.', t2: '2ª temp.', t3: '3ª temp. (seleção)' },
   participacao: { elenco: 'Elenco', figuracao: 'Figuração', equipe_tecnica: 'Equipe técnica', convidado: 'Convidado(a)', artista: 'Artista', outro: 'Outro' },
-  funcoes: { ator: 'Ator', atriz: 'Atriz', figurante: 'Figuração', dublagem: 'Dublagem / voz', apresentacao: 'Apresentação', danca: 'Dança', canto: 'Canto', modelo: 'Modelo', outra: 'Outra' },
+  funcoes: { ator: 'Ator', atriz: 'Atriz', figurante: 'Figuração', dublagem: 'Dublagem / locução', apresentacao: 'Apresentação', danca: 'Dança', canto: 'Canto / música', modelo: 'Modelo',
+    direcao: 'Direção', assistente_direcao: 'Assistente de direção', direcao_elenco: 'Direção de elenco', producao: 'Produção', roteiro: 'Roteiro', fotografia: 'Fotografia / câmera',
+    som: 'Som', edicao: 'Edição / cor', arte: 'Arte / cenografia', figurino: 'Figurino', maquiagem: 'Maquiagem', foto_still: 'Fotografia still', making_of: 'Making of / social media', outra: 'Outra' },
   habilidades: { improviso: 'Improvisação', comedia: 'Comédia', drama: 'Drama', danca: 'Dança', canto: 'Canto', instrumento: 'Toca instrumento', artes_marciais: 'Artes marciais / luta cênica', esportes: 'Esportes', dirige_carro: 'Dirige carro', dirige_moto: 'Pilota moto', memorizacao: 'Memorização', camera: 'Experiência em câmera' },
   disponibilidade: { semana: 'Dias de semana', fim_de_semana: 'Fins de semana', noite: 'À noite', viagens: 'Pode viajar' },
   drt: { possui: 'Tem DRT', em_andamento: 'Em andamento', nao_possui: 'Não tem', nao_se_aplica: 'Não sabe / não se aplica' },
