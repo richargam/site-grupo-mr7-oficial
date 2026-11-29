@@ -170,8 +170,13 @@ function desenharImportados() {
   const pend = importados.filter((p) => !p.convite_email_em && !p.vinculado_a).length;
   $('#btn-convites').textContent = pend ? `Enviar convite por e-mail (${pend} pendentes)` : 'Todos já receberam o convite por e-mail';
   $('#btn-convites').disabled = !pend;
+  const pendW = importados.filter((p) => !p.convite_whatsapp_em && !p.vinculado_a).length;
+  if (!enviandoWhats) {
+    $('#btn-whats-todos').textContent = pendW ? `Enviar WhatsApp para todos (${pendW} pendentes)` : 'Todos já receberam o WhatsApp';
+    $('#btn-whats-todos').disabled = !pendW;
+  }
   const quando = (d) => (d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
-  const cab = el('tr', {}, ...['Pessoa', 'Contato', 'E-mail', 'WhatsApp', 'Situação'].map((t) => el('th', { textContent: t })));
+  const cab = el('tr', {}, ...['Pessoa', 'Contato', 'E-mail', 'WhatsApp', 'Situação', ''].map((t) => el('th', { textContent: t })));
   const linhas = importados.map((p) => {
     const wa = linkWhats(p);
     const botao = wa ? el('a', { className: 'btn btn-linha', href: wa, target: '_blank', rel: 'noopener', textContent: p.convite_whatsapp_em ? 'Mandar de novo' : 'Abrir WhatsApp' }) : el('span', { className: 'muted', textContent: 'sem número válido' });
@@ -180,14 +185,44 @@ function desenharImportados() {
       if (data) { Object.assign(p, data); desenharImportados(); }
     });
     const situacao = p.vinculado_a ? 'Já atualizou' : (p.convite_email_em || p.convite_whatsapp_em ? 'Avisado, aguardando' : 'Ainda não avisado');
+    // excluir com confirmação na própria linha (sem janela do navegador)
+    const excluir = el('span', {});
+    const bExcluir = el('button', { type: 'button', className: 'btn-texto', textContent: 'Excluir' });
+    bExcluir.style.color = '#fca5a5';
+    bExcluir.addEventListener('click', () => {
+      const sim = el('button', { type: 'button', className: 'btn-texto', textContent: 'Sim, excluir' });
+      sim.style.color = '#fca5a5';
+      const nao = el('button', { type: 'button', className: 'btn-texto', textContent: 'Cancelar' });
+      nao.addEventListener('click', () => excluir.replaceChildren(bExcluir));
+      sim.addEventListener('click', async () => {
+        sim.disabled = true;
+        const { error } = await sb.from('cadastros_importados').delete().eq('id', p.id);
+        if (error) { mostrar($('#f-msg'), traduzErro(error)); return; }
+        importados = importados.filter((x) => x.id !== p.id);
+        desenharImportados();
+        mostrar($('#f-msg'), `${p.nome_artistico || p.nome_completo} (${p.email}) foi excluído da lista do Forms.`, 'ok');
+      });
+      excluir.replaceChildren(el('small', { textContent: 'Excluir este cadastro?' }), sim, document.createTextNode(' · '), nao);
+    });
+    excluir.append(bExcluir);
     return el('tr', {},
       el('td', {}, el('b', { textContent: p.nome_artistico || p.nome_completo || '' }), el('small', { textContent: p.nome_completo || '' })),
       el('td', {}, el('span', { textContent: p.whatsapp || '—' }), el('small', { textContent: p.email })),
       el('td', {}, el('span', { textContent: quando(p.convite_email_em) })),
       el('td', {}, botao, el('small', { textContent: p.convite_whatsapp_em ? 'aberto em ' + quando(p.convite_whatsapp_em) : '' })),
-      el('td', {}, el('span', { className: 'status ' + (p.vinculado_a ? 'aprovado' : 'enviado'), textContent: situacao })));
+      el('td', {}, el('span', { className: 'status ' + (p.vinculado_a ? 'aprovado' : 'enviado'), textContent: situacao })),
+      el('td', {}, excluir));
   });
   $('#f-tabela').replaceChildren(el('thead', {}, cab), el('tbody', {}, ...linhas));
+  // marca em amarelo quem aparece repetido (mesmo WhatsApp)
+  const fones = {};
+  importados.forEach((p) => { const f = String(p.whatsapp || '').replace(/\D/g, ''); if (f) fones[f] = (fones[f] || 0) + 1; });
+  const rep = Object.values(fones).filter((n) => n > 1).length;
+  if (rep) mostrar($('#f-msg'), `Atenção: ${rep} pessoa(s) aparecem repetidas com o mesmo WhatsApp (marcadas com "repetido"). Exclua a linha do e-mail que não vale.`, 'info');
+  [...$('#f-tabela').querySelectorAll('tbody tr')].forEach((tr, i) => {
+    const f = String(importados[i]?.whatsapp || '').replace(/\D/g, '');
+    if (f && fones[f] > 1) tr.querySelector('td small')?.append(el('b', { textContent: ' · repetido', style: 'color:#fbbf24' }));
+  });
 }
 
 async function carregarImportados() {
@@ -201,13 +236,39 @@ async function enviarConvites() {
   $('#f-conf').hidden = true;
   const b = $('#btn-convites'); b.disabled = true; b.textContent = 'Enviando…';
   const { data, error } = await sb.functions.invoke('convidar-forms', { body: {} });
+  await carregarImportados();
   if (error) { mostrar($('#f-msg'), 'Não consegui enviar agora. Tente de novo em alguns minutos.'); }
   else {
     const lim = (data.resultado || []).some((r) => r.motivo === 'limite_por_hora');
     const ja = (data.resultado || []).filter((r) => r.motivo === 'ja_tem_conta').length;
     mostrar($('#f-msg'), `${data.enviados} convite(s) enviado(s).` + (ja ? ` ${ja} pessoa(s) já tinham conta.` : '') + (lim ? ' O limite de e-mails por hora foi atingido: envie o restante mais tarde.' : ''), lim ? 'info' : 'ok');
   }
-  await carregarImportados();
+}
+
+// WhatsApp para todos: o servidor manda poucos por vez, com intervalo; aqui repetimos até acabar
+let enviandoWhats = false;
+async function whatsParaTodos() {
+  $('#w-conf').hidden = true;
+  if (enviandoWhats) return;
+  enviandoWhats = true;
+  const b = $('#btn-whats-todos'); b.disabled = true;
+  const fm = $('#f-msg');
+  let total = 0, falhas = 0;
+  const motivos = { sem_configuracao: 'O WhatsApp da MR7 ainda não foi ligado ao Casting. Falta colocar os dados do Evolution no Supabase.', desconectado: 'O WhatsApp da MR7 está desconectado. Conecte o número no Evolution e tente de novo.', servico_fora: 'O serviço de WhatsApp não respondeu. Tente de novo em alguns minutos.' };
+  try {
+    for (let rodada = 0; rodada < 20; rodada++) {
+      mostrar(fm, `Enviando WhatsApp… ${total} enviado(s) até agora. Pode deixar esta página aberta.`, 'info');
+      const { data, error } = await sb.functions.invoke('avisar-whatsapp', { body: {} });
+      if (error) { mostrar(fm, 'Não consegui falar com o servidor. Tente de novo em alguns minutos.'); break; }
+      if (data?.erro) { mostrar(fm, motivos[data.erro] || 'Não foi possível enviar agora.'); break; }
+      total += data.enviados; falhas += data.falhas;
+      await carregarImportados();
+      if (!data.restantes || data.enviados === 0) {
+        mostrar(fm, `Pronto: ${total} mensagem(ns) enviada(s) pelo WhatsApp.` + (falhas ? ` ${falhas} não foram (número inválido ou falha); use o botão "Abrir WhatsApp" dessas pessoas.` : ''), falhas ? 'info' : 'ok');
+        break;
+      }
+    }
+  } finally { enviandoWhats = false; b.disabled = false; }
 }
 
 async function iniciar() {
@@ -231,6 +292,9 @@ async function iniciar() {
   $('#btn-convites').addEventListener('click', () => { $('#f-conf').hidden = false; });
   $('#btn-convites-nao').addEventListener('click', () => { $('#f-conf').hidden = true; });
   $('#btn-convites-sim').addEventListener('click', enviarConvites);
+  $('#btn-whats-todos').addEventListener('click', () => { $('#w-conf').hidden = false; });
+  $('#btn-whats-nao').addEventListener('click', () => { $('#w-conf').hidden = true; });
+  $('#btn-whats-sim').addEventListener('click', whatsParaTodos);
 }
 
 $('#btn-sair').addEventListener('click', sair);

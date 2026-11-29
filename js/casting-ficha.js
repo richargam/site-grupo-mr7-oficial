@@ -215,7 +215,10 @@ async function gravar(enviar) {
   if (enviar && ficha.status === 'rascunho') v.status = 'enviado';
   const { data, error } = await sb.from('talentos').update(v).eq('id', uid).select().single();
   botoes.forEach((b) => { b.disabled = false; });
-  if (error) return mostrar(msg, traduzErro(error));
+  if (error) {
+    const t = traduzErro(error);
+    return avisoCampo(/WhatsApp/.test(t) ? 'whatsapp' : (/nome e esta data/.test(t) ? 'nome_completo' : null), t);
+  }
   const primeiraVez = enviar && ficha.status === 'rascunho';
   ficha = { ...ficha, ...data };
   sujo = false;
