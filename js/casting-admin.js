@@ -11,6 +11,7 @@ const ROT = {
   disponibilidade: { semana: 'Dias de semana', fim_de_semana: 'Fins de semana', noite: 'À noite', viagens: 'Pode viajar' },
   drt: { possui: 'Tem DRT', em_andamento: 'Em andamento', nao_possui: 'Não tem', nao_se_aplica: 'Não sabe / não se aplica' },
   nivel: { iniciante: 'Iniciante', alguma: 'Alguns trabalhos', profissional: 'Profissional' },
+  tempo: { comecando: 'Começando agora', menos_1: 'Menos de 1 ano', '1_3': '1 a 3 anos', '3_5': '3 a 5 anos', '5_10': '5 a 10 anos', mais_10: 'Mais de 10 anos' },
   status: { rascunho: 'Rascunho', enviado: 'Enviada', em_analise: 'Em análise', pre_selecionado: 'Pré-selecionado', reserva: 'Reserva', nao_selecionado: 'Não selecionado', aprovado: 'Aprovado' },
 };
 const rot = (grupo, lista) => (lista || []).map((v) => ROT[grupo][v] || v).join(', ');
@@ -109,8 +110,7 @@ function abrir(id) {
     ['Idade', idade(t.data_nascimento) !== '' ? `${idade(t.data_nascimento)} anos (${new Date(t.data_nascimento + 'T12:00:00').toLocaleDateString('pt-BR')})` : ''],
     ['WhatsApp', t.whatsapp], ['E-mail', t.email], ['Local', [t.bairro, t.cidade, t.estado].filter(Boolean).join(', ')],
     ['Funções', rot('funcoes', t.funcoes) + (t.funcao_outra ? ` (${t.funcao_outra})` : '')], ['Experiência', ROT.nivel[t.nivel_experiencia] || ''],
-    ['Idade que interpreta', t.idade_tela_min || t.idade_tela_max ? `${t.idade_tela_min ?? '?'} a ${t.idade_tela_max ?? '?'} anos` : ''],
-    ['Altura', t.altura_cm ? `${t.altura_cm} cm` : ''], ['Formação', t.formacao], ['Trabalhos', t.trabalhos],
+    ['Tempo de atuação', ROT.tempo[t.tempo_atuacao] || ''], ['Formação', t.formacao], ['Trabalhos', t.trabalhos],
     ['Habilidades', rot('habilidades', t.habilidades)], ['Idiomas', t.idiomas], ['Sotaques', t.sotaques],
     ['DRT (declarado)', [ROT.drt[t.drt_status], t.drt_numero, t.drt_uf].filter(Boolean).join(' · ')],
     ['Disponibilidade', rot('disponibilidade', t.disponibilidade)], ['Obs. disponibilidade', t.disponibilidade_obs],
@@ -133,7 +133,7 @@ function alertaDet(t, tipo = 'erro') { mostrar($('#d-msg'), t, tipo); }
 function csv() {
   const lista = filtrar();
   const cols = [['codigo', 'Código'], ['temporadas', 'Temporadas'], ['participacao_tipo', 'Participação'], ['aceite_uso_imagem', 'Termo imagem e voz'], ['aceite_uso_imagem_em', 'Termo aceito em'], ['nome_completo', 'Nome'], ['nome_artistico', 'Nome artístico'], ['data_nascimento', 'Nascimento'], ['whatsapp', 'WhatsApp'], ['email', 'E-mail'],
-    ['estado', 'UF'], ['cidade', 'Cidade'], ['bairro', 'Bairro'], ['funcoes', 'Funções'], ['nivel_experiencia', 'Experiência'], ['drt_status', 'DRT'], ['drt_numero', 'Nº DRT'],
+    ['estado', 'UF'], ['cidade', 'Cidade'], ['bairro', 'Bairro'], ['funcoes', 'Funções'], ['nivel_experiencia', 'Experiência'], ['tempo_atuacao', 'Tempo de atuação'], ['drt_status', 'DRT'], ['drt_numero', 'Nº DRT'],
     ['habilidades', 'Habilidades'], ['disponibilidade', 'Disponibilidade'], ['instagram', 'Instagram'], ['link_video', 'Vídeo'], ['status', 'Status'], ['enviado_em', 'Enviada em']];
   const esc = (v) => { const s = Array.isArray(v) ? v.join(' | ') : (v ?? ''); const t = String(s).replace(/"/g, '""'); return /^[=+\-@]/.test(t) ? `"'${t}"` : `"${t}"`; };
   const linhas = [cols.map((c) => esc(c[1])).join(';'), ...lista.map((t) => cols.map(([k]) => esc(t[k])).join(';'))];

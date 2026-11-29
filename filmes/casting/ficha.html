@@ -13,11 +13,22 @@
 </head>
 <body>
 <header class="c-top">
-  <a class="marca" href="/filmes/casting/"><img src="/assets/logo-mr7-oficial.png" alt="MR7 Agência Digital"><span>MR7 FILMES · CASTING 7</span></a>
+  <a class="marca" href="/filmes/casting/"><img src="/assets/casting/logo-mr7-filmes.webp" alt="MR7 Filmes" width="640" height="268"><span>CASTING 7</span></a>
   <nav aria-label="Conta"><span class="pequeno muted" id="quem"></span><button class="btn-texto" type="button" id="btn-sair">Sair</button></nav>
 </header>
 
 <main class="c-wrap estreito">
+  <section class="painel" id="sucesso" hidden style="text-align:center;max-width:620px" aria-live="polite">
+    <p class="eyebrow">MR7 Filmes · Casting 7</p>
+    <h1 id="sucesso-titulo" style="font-size:clamp(28px,5vw,40px);margin-bottom:14px">Parabéns! Ficha enviada com sucesso.</h1>
+    <p class="idtalento" id="sucesso-codigo" style="margin:0 0 16px"></p>
+    <p class="muted" style="margin:0 0 26px">A direção de elenco da MR7 vai analisar e entra em contato com você pelo WhatsApp ou pelo e-mail.</p>
+    <div class="btns" style="justify-content:center">
+      <a class="btn btn-cine" href="/filmes/casting/">Voltar para o Casting</a>
+      <button class="btn btn-linha" type="button" id="btn-editar">Corrigir minha ficha</button>
+    </div>
+  </section>
+
   <div class="ficha-topo">
     <div>
       <p class="eyebrow">Ficha de cadastro · Série Conexão RJ</p>
@@ -83,11 +94,8 @@
       <div class="campo" id="campo-outra" hidden><label for="funcao_outra">Qual outra função?</label><input id="funcao_outra" name="funcao_outra" type="text" maxlength="120"></div>
       <div class="campo"><label for="nivel_experiencia">Sua experiência</label>
         <select id="nivel_experiencia" name="nivel_experiencia"><option value="">Escolha</option><option value="iniciante">Iniciante, nunca atuei</option><option value="alguma">Já fiz alguns trabalhos</option><option value="profissional">Atuo profissionalmente</option></select></div>
-      <div class="linha3">
-        <div class="campo"><label for="idade_tela_min">Idade que interpreta: de</label><input id="idade_tela_min" name="idade_tela_min" type="number" min="0" max="110" inputmode="numeric"></div>
-        <div class="campo"><label for="idade_tela_max">até</label><input id="idade_tela_max" name="idade_tela_max" type="number" min="0" max="110" inputmode="numeric"></div>
-        <div class="campo"><label for="altura_cm">Altura (cm)</label><input id="altura_cm" name="altura_cm" type="number" min="50" max="250" inputmode="numeric" placeholder="170"></div>
-      </div>
+      <div class="campo"><label for="tempo_atuacao">Há quanto tempo você atua?</label>
+        <select id="tempo_atuacao" name="tempo_atuacao"><option value="">Escolha</option><option value="comecando">Estou começando agora</option><option value="menos_1">Menos de 1 ano</option><option value="1_3">De 1 a 3 anos</option><option value="3_5">De 3 a 5 anos</option><option value="5_10">De 5 a 10 anos</option><option value="mais_10">Mais de 10 anos</option></select></div>
       <div class="campo"><label for="formacao">Formação artística e cursos</label><span class="dica">Escolas, oficinas, cursos de teatro, interpretação, dança…</span><textarea id="formacao" name="formacao" maxlength="4000"></textarea></div>
       <div class="campo"><label for="trabalhos">Trabalhos que já fez</label><span class="dica">Filmes, séries, peças, comerciais, clipes, personagens. Um por linha.</span><textarea id="trabalhos" name="trabalhos" maxlength="6000"></textarea></div>
       <fieldset class="grupo"><legend>Habilidades</legend>

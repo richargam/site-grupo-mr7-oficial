@@ -3,10 +3,10 @@ import { sb, configurado, $, $$, mostrar, traduzErro, exigirLogin, sair, avisoSe
 
 const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 const BUCKET = 'talentos-fotos';
-const TEXTOS = ['participacao_tipo','nome_completo','nome_artistico','whatsapp','estado','cidade','bairro','funcao_outra','nivel_experiencia','formacao','trabalhos',
+const TEXTOS = ['participacao_tipo','tempo_atuacao','nome_completo','nome_artistico','whatsapp','estado','cidade','bairro','funcao_outra','nivel_experiencia','formacao','trabalhos',
   'idiomas','sotaques','drt_numero','drt_uf','disponibilidade_obs','instagram','tiktok','youtube','link_video',
   'resp_nome','resp_parentesco','resp_whatsapp','resp_email'];
-const NUMEROS = ['idade_tela_min','idade_tela_max','altura_cm'];
+const NUMEROS = [];
 const LISTAS = ['temporadas','funcoes','habilidades','disponibilidade'];
 const MARCAS = ['aceite_termos','aceite_imagem','aceite_uso_imagem','aceite_comunicacoes','resp_autoriza'];
 const STATUS_TXT = { rascunho: 'Rascunho', enviado: 'Ficha enviada', em_analise: 'Em análise', pre_selecionado: 'Pré-selecionado', reserva: 'Cadastro reserva', nao_selecionado: 'Não selecionado', aprovado: 'Aprovado' };
@@ -80,7 +80,6 @@ function pendencias(v) {
   if (!v.cidade) p.push(['cidade', 'cidade']);
   if (!v.funcoes.length) p.push(['s2', 'como você quer participar']);
   if (!v.drt_status) p.push(['s3', 'resposta sobre DRT']);
-  if (v.idade_tela_min && v.idade_tela_max && v.idade_tela_min > v.idade_tela_max) p.push(['idade_tela_max', 'idade que interpreta: o "até" está menor que o "de"']);
   if (!ficha?.foto_rosto) p.push(['q-rosto', 'foto de rosto']);
   if (!ficha?.foto_corpo) p.push(['q-corpo', 'foto de corpo inteiro']);
   if (menor()) {
@@ -97,11 +96,11 @@ function pendencias(v) {
 
 function atualizarProgresso() {
   const v = lerForm();
-  const extras = [v.nome_artistico, v.nivel_experiencia, v.formacao, v.trabalhos, v.habilidades.length, v.disponibilidade.length, v.instagram || v.tiktok || v.youtube, v.altura_cm];
+  const extras = [v.nome_artistico, v.nivel_experiencia, v.formacao, v.trabalhos, v.habilidades.length, v.disponibilidade.length, v.instagram || v.tiktok || v.youtube, v.tempo_atuacao];
+  void extras; // campos opcionais não contam: completou o obrigatório, é 100%
   const obrig = 10 + (menor() ? 4 : 0) + 2 + (jaParticipou() ? 1 : 0);
   const faltam = pendencias(v).length;
-  const feitosExtras = extras.filter(Boolean).length;
-  const pct = Math.round((((obrig - faltam) / obrig) * 0.8 + (feitosExtras / extras.length) * 0.2) * 100);
+  const pct = Math.max(0, Math.min(100, Math.round(((obrig - faltam) / obrig) * 100)));
   $('#barra i').style.width = pct + '%';
   $('#barra').setAttribute('aria-valuenow', String(pct));
   $('#prog-txt').textContent = `${pct}% preenchido`;
@@ -177,6 +176,19 @@ async function enviarFoto(input) {
   }
 }
 
+// depois de enviada, a ficha some e fica só a tela de parabéns
+function telaSucesso(sim, titulo) {
+  $('#sucesso').hidden = !sim;
+  form.hidden = sim;
+  for (const s of ['.ficha-topo', '.progresso']) $(s).hidden = sim;
+  if (sim) {
+    mostrar(msg, '');
+    if (titulo) $('#sucesso-titulo').textContent = titulo;
+    $('#sucesso-codigo').textContent = ficha?.codigo ? `Seu código de talento: ${ficha.codigo}` : '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
 // mostra o aviso perto dos botões e leva a pessoa direto ao campo com problema
 function avisoCampo(id, texto) {
   mostrar(msg, texto);
@@ -196,9 +208,6 @@ async function gravar(enviar) {
   if (enviar) {
     const p = pendencias(v);
     if (p.length) return avisoCampo(p[0][0], 'Para enviar, falta: ' + p.map((x) => x[1]).join(', ') + '.');
-    if (v.idade_tela_min && v.idade_tela_max && v.idade_tela_min > v.idade_tela_max) {
-      return avisoCampo('idade_tela_max', `Em "Idade que interpreta", o "até" (${v.idade_tela_max}) está menor que o "de" (${v.idade_tela_min}). Corrija o número e envie de novo.`);
-    }
   }
   const botoes = [$('#btn-salvar'), $('#btn-enviar')];
   botoes.forEach((b) => { b.disabled = true; });
@@ -213,11 +222,10 @@ async function gravar(enviar) {
   mostrarStatus();
   atualizarProgresso();
   $('#estado-salvo').textContent = 'Salvo às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  if (primeiraVez) {
-    mostrar(msg, `Ficha enviada! Seu código é ${ficha.codigo}. A direção de elenco vai analisar e entra em contato pelo WhatsApp ou e-mail. Você pode voltar e atualizar sua ficha quando quiser.`, 'ok');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (enviar) {
+    telaSucesso(true, primeiraVez ? 'Parabéns! Ficha enviada com sucesso.' : 'Pronto! Suas alterações foram salvas.');
   } else {
-    mostrar(msg, enviar ? 'Alterações salvas.' : 'Rascunho salvo. Você pode continuar depois.', 'ok');
+    mostrar(msg, 'Rascunho salvo. Você pode continuar depois.', 'ok');
   }
 }
 
@@ -249,7 +257,9 @@ async function iniciar() {
   form.hidden = false;
   atualizarProgresso();
   carregarFoto('rosto'); carregarFoto('corpo');
-  if (veioDoForms) mostrar(msg, 'Encontramos seu cadastro da 2ª temporada e já preenchemos sua ficha. Confira os dados, envie suas duas fotos, aceite o Termo de Uso de Imagem e Voz e toque em "Enviar ficha".', 'info');
+  $('#btn-editar').addEventListener('click', () => telaSucesso(false));
+  if (ficha.status !== 'rascunho') telaSucesso(true, 'Sua ficha já foi enviada.');
+  else if (veioDoForms) mostrar(msg, 'Encontramos seu cadastro da 2ª temporada e já preenchemos sua ficha. Confira os dados, envie suas duas fotos, aceite o Termo de Uso de Imagem e Voz e toque em "Enviar ficha".', 'info');
 
   form.addEventListener('input', (e) => { sujo = true; e.target.removeAttribute?.('aria-invalid'); atualizarVisiveis(); atualizarProgresso(); });
   form.addEventListener('change', () => { sujo = true; atualizarVisiveis(); atualizarProgresso(); });
