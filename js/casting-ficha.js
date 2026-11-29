@@ -3,12 +3,12 @@ import { sb, configurado, $, $$, mostrar, traduzErro, exigirLogin, sair, avisoSe
 
 const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 const BUCKET = 'talentos-fotos';
-const TEXTOS = ['nome_completo','nome_artistico','whatsapp','estado','cidade','bairro','funcao_outra','nivel_experiencia','formacao','trabalhos',
+const TEXTOS = ['participacao_tipo','nome_completo','nome_artistico','whatsapp','estado','cidade','bairro','funcao_outra','nivel_experiencia','formacao','trabalhos',
   'idiomas','sotaques','drt_numero','drt_uf','disponibilidade_obs','instagram','tiktok','youtube','link_video',
   'resp_nome','resp_parentesco','resp_whatsapp','resp_email'];
 const NUMEROS = ['idade_tela_min','idade_tela_max','altura_cm'];
-const LISTAS = ['funcoes','habilidades','disponibilidade'];
-const MARCAS = ['aceite_termos','aceite_imagem','aceite_comunicacoes','resp_autoriza'];
+const LISTAS = ['temporadas','funcoes','habilidades','disponibilidade'];
+const MARCAS = ['aceite_termos','aceite_imagem','aceite_uso_imagem','aceite_comunicacoes','resp_autoriza'];
 const STATUS_TXT = { rascunho: 'Rascunho', enviado: 'Ficha enviada', em_analise: 'Em análise', pre_selecionado: 'Pré-selecionado', reserva: 'Cadastro reserva', nao_selecionado: 'Não selecionado', aprovado: 'Aprovado' };
 
 const msg = $('#msg');
@@ -33,6 +33,7 @@ function idade(dataTxt) {
   if (h.getMonth() < d.getMonth() || (h.getMonth() === d.getMonth() && h.getDate() < d.getDate())) a--;
   return a;
 }
+const jaParticipou = () => $$('[data-lista="temporadas"] input:checked').some((i) => i.value === 't1' || i.value === 't2');
 const menor = () => { const a = idade($('#data_nascimento').value); return a !== null && a < 18; };
 
 function atualizarVisiveis() {
@@ -40,6 +41,7 @@ function atualizarVisiveis() {
   const drt = form.querySelector('input[name="drt_status"]:checked')?.value;
   $('#campos-drt').hidden = !(drt === 'possui' || drt === 'em_andamento');
   $('#secao-menor').hidden = !menor();
+  $('#req-termo').hidden = !jaParticipou();
 }
 
 function lerForm() {
@@ -69,6 +71,7 @@ function preencherForm(f) {
 // o que falta para enviar
 function pendencias(v) {
   const p = [];
+  if (!v.temporadas.length) p.push(['s0', 'temporada do cadastro']);
   if (!v.nome_completo) p.push(['nome_completo', 'nome completo']);
   if (!v.data_nascimento) p.push(['data_nascimento', 'data de nascimento']);
   else { const a = idade(v.data_nascimento); if (a === null || a < 0 || a > 110) p.push(['data_nascimento', 'data de nascimento válida']); }
@@ -87,13 +90,14 @@ function pendencias(v) {
   }
   if (!v.aceite_termos) p.push(['aceite_termos', 'aceite dos termos']);
   if (!v.aceite_imagem) p.push(['aceite_imagem', 'autorização das fotos']);
+  if (jaParticipou() && !v.aceite_uso_imagem) p.push(['aceite_uso_imagem', 'aceite do Termo de Uso de Imagem e Voz']);
   return p;
 }
 
 function atualizarProgresso() {
   const v = lerForm();
   const extras = [v.nome_artistico, v.nivel_experiencia, v.formacao, v.trabalhos, v.habilidades.length, v.disponibilidade.length, v.instagram || v.tiktok || v.youtube, v.altura_cm];
-  const obrig = 9 + (menor() ? 4 : 0) + 2;
+  const obrig = 10 + (menor() ? 4 : 0) + 2 + (jaParticipou() ? 1 : 0);
   const faltam = pendencias(v).length;
   const feitosExtras = extras.filter(Boolean).length;
   const pct = Math.round((((obrig - faltam) / obrig) * 0.8 + (feitosExtras / extras.length) * 0.2) * 100);

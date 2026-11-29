@@ -141,7 +141,7 @@ input[readonly]{opacity:.7}
 .kpis .card{padding:16px}
 .kpis small{display:block;color:var(--muted);font-size:12.5px}
 .kpis strong{font:800 28px 'Geist Mono',ui-monospace,monospace}
-.filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:18px}
+.filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:18px}
 .filtros .campo{margin:0}
 .galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .talento{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;color:var(--fg);padding:0;font:inherit;

@@ -4,6 +4,8 @@ import { sb, configurado, $, mostrar, traduzErro, exigirLogin, sair, avisoSemCon
 const BUCKET = 'talentos-fotos';
 const msg = $('#msg');
 const ROT = {
+  temporadas: { t1: '1ª temp.', t2: '2ª temp.', t3: '3ª temp. (seleção)' },
+  participacao: { elenco: 'Elenco', figuracao: 'Figuração', equipe_tecnica: 'Equipe técnica', convidado: 'Convidado(a)', artista: 'Artista', outro: 'Outro' },
   funcoes: { ator: 'Ator', atriz: 'Atriz', figurante: 'Figuração', dublagem: 'Dublagem / voz', apresentacao: 'Apresentação', danca: 'Dança', canto: 'Canto', modelo: 'Modelo', outra: 'Outra' },
   habilidades: { improviso: 'Improvisação', comedia: 'Comédia', drama: 'Drama', danca: 'Dança', canto: 'Canto', instrumento: 'Toca instrumento', artes_marciais: 'Artes marciais / luta cênica', esportes: 'Esportes', dirige_carro: 'Dirige carro', dirige_moto: 'Pilota moto', memorizacao: 'Memorização', camera: 'Experiência em câmera' },
   disponibilidade: { semana: 'Dias de semana', fim_de_semana: 'Fins de semana', noite: 'À noite', viagens: 'Pode viajar' },
@@ -34,8 +36,9 @@ async function assinarFotos(lista) {
 
 function filtrar() {
   const q = $('#fx-busca').value.trim().toLowerCase();
-  const fn = $('#fx-funcao').value, st = $('#fx-status').value, drt = $('#fx-drt').value;
+  const fn = $('#fx-funcao').value, st = $('#fx-status').value, drt = $('#fx-drt').value, tp = $('#fx-temporada').value;
   return todos.filter((t) => {
+    if (tp && !(t.temporadas || []).includes(tp)) return false;
     if (fn && !(t.funcoes || []).includes(fn)) return false;
     if (st && t.status !== st) return false;
     if (drt && t.drt_status !== drt) return false;
@@ -57,6 +60,7 @@ function desenhar() {
       el('div', {}, el('b', { textContent: t.nome_artistico || t.nome_completo || '(sem nome)' }),
         el('small', { textContent: [idade(t.data_nascimento) !== '' ? idade(t.data_nascimento) + ' anos' : '', t.cidade].filter(Boolean).join(' · ') }),
         el('small', { textContent: rot('funcoes', t.funcoes) }),
+        el('small', { textContent: rot('temporadas', t.temporadas) }),
         el('span', { className: 'status ' + t.status, textContent: ROT.status[t.status] || t.status })));
     b.addEventListener('click', () => abrir(t.id));
     return b;
@@ -99,7 +103,9 @@ function abrir(id) {
       return u ? el('a', { href: u, target: '_blank', rel: 'noopener' }, el('img', { src: u, alt: `${alt} de ${t.nome_completo || 'talento'}` })) : el('div', { className: 'quadro muted', textContent: 'Sem foto' });
     }));
   const campos = [
-    ['Código', t.codigo], ['Nome completo', t.nome_completo], ['Nome artístico', t.nome_artistico],
+    ['Código', t.codigo], ['Temporadas', rot('temporadas', t.temporadas)], ['Participação', ROT.participacao[t.participacao_tipo] || ''],
+    ['Termo de imagem e voz', t.aceite_uso_imagem ? `Aceito em ${new Date(t.aceite_uso_imagem_em).toLocaleString('pt-BR')} (${t.termo_versao || ''})` : 'não aceito'],
+    ['Nome completo', t.nome_completo], ['Nome artístico', t.nome_artistico],
     ['Idade', idade(t.data_nascimento) !== '' ? `${idade(t.data_nascimento)} anos (${new Date(t.data_nascimento + 'T12:00:00').toLocaleDateString('pt-BR')})` : ''],
     ['WhatsApp', t.whatsapp], ['E-mail', t.email], ['Local', [t.bairro, t.cidade, t.estado].filter(Boolean).join(', ')],
     ['Funções', rot('funcoes', t.funcoes) + (t.funcao_outra ? ` (${t.funcao_outra})` : '')], ['Experiência', ROT.nivel[t.nivel_experiencia] || ''],
@@ -126,7 +132,7 @@ function alertaDet(t, tipo = 'erro') { mostrar($('#d-msg'), t, tipo); }
 
 function csv() {
   const lista = filtrar();
-  const cols = [['codigo', 'Código'], ['nome_completo', 'Nome'], ['nome_artistico', 'Nome artístico'], ['data_nascimento', 'Nascimento'], ['whatsapp', 'WhatsApp'], ['email', 'E-mail'],
+  const cols = [['codigo', 'Código'], ['temporadas', 'Temporadas'], ['participacao_tipo', 'Participação'], ['aceite_uso_imagem', 'Termo imagem e voz'], ['aceite_uso_imagem_em', 'Termo aceito em'], ['nome_completo', 'Nome'], ['nome_artistico', 'Nome artístico'], ['data_nascimento', 'Nascimento'], ['whatsapp', 'WhatsApp'], ['email', 'E-mail'],
     ['estado', 'UF'], ['cidade', 'Cidade'], ['bairro', 'Bairro'], ['funcoes', 'Funções'], ['nivel_experiencia', 'Experiência'], ['drt_status', 'DRT'], ['drt_numero', 'Nº DRT'],
     ['habilidades', 'Habilidades'], ['disponibilidade', 'Disponibilidade'], ['instagram', 'Instagram'], ['link_video', 'Vídeo'], ['status', 'Status'], ['enviado_em', 'Enviada em']];
   const esc = (v) => { const s = Array.isArray(v) ? v.join(' | ') : (v ?? ''); const t = String(s).replace(/"/g, '""'); return /^[=+\-@]/.test(t) ? `"'${t}"` : `"${t}"`; };
@@ -152,7 +158,7 @@ async function iniciar() {
   kpis(); desenhar();
   $('#painel').hidden = false;
   $('#btn-csv').hidden = false;
-  ['#fx-busca', '#fx-funcao', '#fx-status', '#fx-drt'].forEach((id) => $(id).addEventListener('input', desenhar));
+  ['#fx-busca', '#fx-temporada', '#fx-funcao', '#fx-status', '#fx-drt'].forEach((id) => $(id).addEventListener('input', desenhar));
   $('#btn-csv').addEventListener('click', csv);
 }
 

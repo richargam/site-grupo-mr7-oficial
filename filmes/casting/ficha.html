@@ -20,7 +20,7 @@
 <main class="c-wrap estreito">
   <div class="ficha-topo">
     <div>
-      <p class="eyebrow">Ficha de elenco · Cinema</p>
+      <p class="eyebrow">Ficha de cadastro · Série Conexão RJ</p>
       <h1>Minha ficha</h1>
       <p class="idtalento" id="codigo" aria-live="polite">Carregando…</p>
     </div>
@@ -35,8 +35,22 @@
   <div id="msg" class="aviso" role="status" aria-live="polite" hidden></div>
 
   <form id="ficha" novalidate hidden>
+    <section class="secao" aria-labelledby="s0">
+      <h2 id="s0"><b>1</b> Série Conexão RJ</h2>
+      <p class="muted">Ficha de cadastro e Termo de Autorização de Uso de Imagem e Voz dos participantes, convidados, artistas e equipe técnica da série. Se você já gravou com a gente, marque a temporada. Se quer entrar no elenco da próxima, marque a 3ª.</p>
+      <fieldset class="grupo"><legend>Em qual temporada é o seu cadastro? <span class="req">*</span></legend>
+        <div class="opcoes" data-lista="temporadas">
+          <label><input type="checkbox" value="t1">1ª temporada · já participei</label>
+          <label><input type="checkbox" value="t2">2ª temporada · participei ou estou gravando</label>
+          <label><input type="checkbox" value="t3">3ª temporada 2027 · quero participar da seleção</label>
+        </div>
+        <p class="dica pequeno muted" style="margin:8px 0 0">Pode marcar mais de uma.</p>
+      </fieldset>
+      <div class="campo"><label for="participacao_tipo">Como você participa da série?</label>
+        <select id="participacao_tipo" name="participacao_tipo"><option value="">Escolha</option><option value="elenco">Elenco (ator ou atriz)</option><option value="figuracao">Figuração</option><option value="equipe_tecnica">Equipe técnica</option><option value="convidado">Convidado(a)</option><option value="artista">Artista (música, dança, outros)</option><option value="outro">Outro</option></select></div>
+    </section>
     <section class="secao" aria-labelledby="s1">
-      <h2 id="s1"><b>1</b> Quem é você</h2>
+      <h2 id="s1"><b>2</b> Quem é você</h2>
       <p class="muted">Seus dados ficam privados. Só a direção de elenco da MR7 vê.</p>
       <div class="campo"><label for="nome_completo">Nome completo <span class="req">*</span></label><input id="nome_completo" name="nome_completo" type="text" autocomplete="name" maxlength="200"></div>
       <div class="linha2">
@@ -55,7 +69,7 @@
     </section>
 
     <section class="secao" aria-labelledby="s2">
-      <h2 id="s2"><b>2</b> Seu perfil artístico</h2>
+      <h2 id="s2"><b>3</b> Seu perfil artístico</h2>
       <p class="muted">Marque tudo o que você faz. Não tem experiência? Tudo bem: iniciantes também podem se cadastrar.</p>
       <fieldset class="grupo"><legend>Como você quer participar? <span class="req">*</span></legend>
         <div class="opcoes" data-lista="funcoes">
@@ -93,7 +107,7 @@
     </section>
 
     <section class="secao" aria-labelledby="s3">
-      <h2 id="s3"><b>3</b> Registro profissional (DRT)</h2>
+      <h2 id="s3"><b>4</b> Registro profissional (DRT)</h2>
       <p class="muted">Não ter DRT não tira você da seleção. A direção confere caso a caso.</p>
       <fieldset class="grupo"><legend>Você tem DRT? <span class="req">*</span></legend>
         <div class="opcoes" data-radio="drt_status">
@@ -108,7 +122,7 @@
     </section>
 
     <section class="secao" aria-labelledby="s4">
-      <h2 id="s4"><b>4</b> Disponibilidade</h2>
+      <h2 id="s4"><b>5</b> Disponibilidade</h2>
       <fieldset class="grupo"><legend>Quando você pode gravar?</legend>
         <div class="opcoes" data-lista="disponibilidade">
           <label><input type="checkbox" value="semana">Dias de semana</label><label><input type="checkbox" value="fim_de_semana">Fins de semana</label>
@@ -119,7 +133,7 @@
     </section>
 
     <section class="secao" aria-labelledby="s5">
-      <h2 id="s5"><b>5</b> Fotos e redes</h2>
+      <h2 id="s5"><b>6</b> Fotos e redes</h2>
       <p class="muted">Duas fotos recentes, de preferência com luz natural e sem filtro. JPG, PNG ou WEBP. As fotos não são publicadas.</p>
       <div class="fotos">
         <div class="foto"><b>Rosto <span class="req">*</span></b><div class="quadro" id="q-rosto">Sem foto</div>
@@ -138,7 +152,7 @@
     </section>
 
     <section class="secao" aria-labelledby="s6" id="secao-menor" hidden>
-      <h2 id="s6"><b>6</b> Responsável legal</h2>
+      <h2 id="s6"><b>7</b> Responsável legal</h2>
       <p class="muted">Como você tem menos de 18 anos, precisamos dos dados e da autorização do seu responsável. Todo contato será feito com ele.</p>
       <div class="linha2">
         <div class="campo"><label for="resp_nome">Nome do responsável <span class="req">*</span></label><input id="resp_nome" name="resp_nome" type="text" maxlength="200"></div>
@@ -148,13 +162,14 @@
         <div class="campo"><label for="resp_whatsapp">WhatsApp do responsável <span class="req">*</span></label><input id="resp_whatsapp" name="resp_whatsapp" type="tel" maxlength="40"></div>
         <div class="campo"><label for="resp_email">E-mail do responsável</label><input id="resp_email" name="resp_email" type="email" maxlength="200"></div>
       </div>
-      <label class="check"><input type="checkbox" id="resp_autoriza"><span>Sou o responsável legal e autorizo esta inscrição e o uso das fotos e informações apenas para a seleção de elenco da MR7 Filmes.</span></label>
+      <label class="check"><input type="checkbox" id="resp_autoriza"><span>Sou o responsável legal e autorizo este cadastro e a participação do menor. Quando marcado o Termo de Uso de Imagem e Voz, aceito o termo em nome dele.</span></label>
     </section>
 
     <section class="secao" aria-labelledby="s7">
       <h2 id="s7"><b>✓</b> Autorizações</h2>
       <label class="check"><input type="checkbox" id="aceite_termos"><span>Li e aceito os <a href="/termos-de-uso.html" target="_blank" rel="noopener">termos de uso</a> e a <a href="/politica-de-privacidade.html" target="_blank" rel="noopener">política de privacidade</a>. <span class="req">*</span></span></label>
       <label class="check"><input type="checkbox" id="aceite_imagem"><span>Autorizo a MR7 Filmes a usar minhas fotos e informações <b>somente para a seleção de elenco</b>. Elas não serão publicadas, e posso pedir a exclusão do cadastro quando quiser. <span class="req">*</span></span></label>
+      <label class="check" id="bloco-termo-imagem"><input type="checkbox" id="aceite_uso_imagem"><span>Li e aceito o <a href="/filmes/casting/termo-imagem.html" target="_blank" rel="noopener">Termo de Autorização de Uso de Imagem e Voz da Série Conexão RJ</a>, autorizando o uso da minha imagem, voz, nome e participação nos episódios, divulgação, redes sociais, plataformas digitais e portfólio da MR7. <span class="req" id="req-termo">*</span></span></label>
       <label class="check"><input type="checkbox" id="aceite_comunicacoes"><span>Quero receber avisos de novas seleções da MR7 Filmes por e-mail e WhatsApp.</span></label>
       <p class="pequeno muted">O cadastro é gratuito e não garante contratação. Para corrigir ou excluir seus dados, escreva para contato@grupomr7.com.br.</p>
     </section>
