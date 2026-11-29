@@ -80,6 +80,7 @@ function pendencias(v) {
   if (!v.cidade) p.push(['cidade', 'cidade']);
   if (!v.funcoes.length) p.push(['s2', 'como você quer participar']);
   if (!v.drt_status) p.push(['s3', 'resposta sobre DRT']);
+  if (v.idade_tela_min && v.idade_tela_max && v.idade_tela_min > v.idade_tela_max) p.push(['idade_tela_max', 'idade que interpreta: o "até" está menor que o "de"']);
   if (!ficha?.foto_rosto) p.push(['q-rosto', 'foto de rosto']);
   if (!ficha?.foto_corpo) p.push(['q-corpo', 'foto de corpo inteiro']);
   if (menor()) {
@@ -176,17 +177,28 @@ async function enviarFoto(input) {
   }
 }
 
+// mostra o aviso perto dos botões e leva a pessoa direto ao campo com problema
+function avisoCampo(id, texto) {
+  mostrar(msg, texto);
+  const perto = $('#estado-salvo');
+  perto.textContent = texto;
+  perto.style.color = '#fecaca';
+  const alvo = document.getElementById(id);
+  if (alvo) {
+    alvo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (alvo.matches('input,select,textarea')) { alvo.setAttribute('aria-invalid', 'true'); alvo.focus({ preventScroll: true }); }
+  }
+}
+
 async function gravar(enviar) {
+  $('#estado-salvo').style.color = '';
   const v = lerForm();
   if (enviar) {
     const p = pendencias(v);
-    if (p.length) {
-      mostrar(msg, 'Para enviar, falta: ' + p.map((x) => x[1]).join(', ') + '.');
-      const alvo = document.getElementById(p[0][0]);
-      if (alvo) { alvo.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (alvo.focus) alvo.focus({ preventScroll: true }); if ('ariaInvalid' in alvo) alvo.setAttribute('aria-invalid', 'true'); }
-      return;
+    if (p.length) return avisoCampo(p[0][0], 'Para enviar, falta: ' + p.map((x) => x[1]).join(', ') + '.');
+    if (v.idade_tela_min && v.idade_tela_max && v.idade_tela_min > v.idade_tela_max) {
+      return avisoCampo('idade_tela_max', `Em "Idade que interpreta", o "até" (${v.idade_tela_max}) está menor que o "de" (${v.idade_tela_min}). Corrija o número e envie de novo.`);
     }
-    if (v.idade_tela_min && v.idade_tela_max && v.idade_tela_min > v.idade_tela_max) return mostrar(msg, 'A idade "de" precisa ser menor que a idade "até".');
   }
   const botoes = [$('#btn-salvar'), $('#btn-enviar')];
   botoes.forEach((b) => { b.disabled = true; });
