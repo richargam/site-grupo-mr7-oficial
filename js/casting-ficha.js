@@ -256,6 +256,12 @@ async function iniciar() {
   ficha = { ...data, _nomeConta: s.user.user_metadata?.nome || '' };
 
   preencherForm(ficha);
+  // veio por um link de temporada (ex.: /filmes/casting/segunda-temporada): já deixa marcada
+  const tLink = new URLSearchParams(location.search).get('temporada') || localStorage.getItem('casting7-temporada');
+  if (['t1', 't2', 't3'].includes(tLink) && !(ficha.temporadas || []).length) {
+    const caixa = document.querySelector(`[data-lista="temporadas"] input[value="${tLink}"]`);
+    if (caixa) { caixa.checked = true; sujo = true; atualizarVisiveis(); }
+  }
   mostrarStatus();
   form.hidden = false;
   atualizarProgresso();

@@ -4,7 +4,19 @@ import { sb, configurado, $, $$, mostrar, traduzErro, pagina, destinoSeguro, ses
 const msg = $('#msg');
 const telas = ['#f-entrar', '#f-cadastro', '#enviado', '#f-esqueci', '#f-nova', '#logado'];
 const params = new URLSearchParams(location.search);
-const voltar = destinoSeguro(params.get('voltar'));
+// link de temporada (ex.: /filmes/casting/segunda-temporada): leva a temporada até a ficha
+const NOMES_T = { t1: '1ª temporada', t2: '2ª temporada', t3: '3ª temporada · seleção 2027' };
+const temporada = NOMES_T[params.get('temporada')] ? params.get('temporada') : (localStorage.getItem('casting7-temporada') || '');
+if (NOMES_T[params.get('temporada')]) localStorage.setItem('casting7-temporada', temporada);
+const comTemporada = (p) => (NOMES_T[temporada] ? p + (p.includes('?') ? '&' : '?') + 'temporada=' + temporada : p);
+const voltar = comTemporada(destinoSeguro(params.get('voltar')));
+if (NOMES_T[params.get('temporada')]) {
+  $('#titulo').textContent = 'Conexão RJ · ' + NOMES_T[temporada];
+  const sub = document.querySelector('.painel .muted.pequeno');
+  if (sub) sub.textContent = temporada === 't3'
+    ? 'Inscrição gratuita na seleção de elenco. Crie sua conta, confirme o e-mail e preencha sua ficha.'
+    : 'Ficha de cadastro e Termo de Uso de Imagem e Voz. Crie sua conta (ou entre, se já tem), confirme o e-mail e preencha.';
+}
 let emailPendente = '';
 let emRecuperacao = params.get('modo') === 'nova-senha' || /type=(recovery|invite)/.test(location.hash);
 const veioDeConvite = /type=invite/.test(location.hash) || params.get('convite') === '1';
@@ -68,7 +80,7 @@ $('#f-cadastro').addEventListener('submit', async (ev) => {
   ocupado(f, true);
   const { data, error } = await sb.auth.signUp({
     email, password: senha,
-    options: { emailRedirectTo: pagina('ficha.html'), data: { nome } },
+    options: { emailRedirectTo: pagina(comTemporada('ficha.html')), data: { nome } },
   });
   ocupado(f, false);
   if (error) return mostrar(msg, traduzErro(error));
@@ -76,7 +88,7 @@ $('#f-cadastro').addEventListener('submit', async (ev) => {
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
     return mostrar(msg, 'Este e-mail já tem cadastro. Use "Entrar" ou "Esqueci a senha".');
   }
-  if (data.session) return location.replace(pagina('ficha.html')); // confirmação desligada no projeto
+  if (data.session) return location.replace(pagina(comTemporada('ficha.html'))); // confirmação desligada no projeto
   emailPendente = email;
   $('#enviado-email').textContent = email;
   modo('enviado');
@@ -85,7 +97,7 @@ $('#f-cadastro').addEventListener('submit', async (ev) => {
 async function reenviar(botao) {
   if (!emailPendente) return;
   botao.disabled = true;
-  const { error } = await sb.auth.resend({ type: 'signup', email: emailPendente, options: { emailRedirectTo: pagina('ficha.html') } });
+  const { error } = await sb.auth.resend({ type: 'signup', email: emailPendente, options: { emailRedirectTo: pagina(comTemporada('ficha.html')) } });
   botao.disabled = false;
   mostrar(msg, error ? traduzErro(error) : 'Pronto, reenviamos o link. Confira seu e-mail.', error ? 'erro' : 'ok');
 }
